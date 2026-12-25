@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b59">
+<meta name="description" content="Tu reto personal de ahorro del 1 al 200.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Mi Reto de Ahorro</title>
+<style>
+:root{--navy:#173b59;--green:#16866e;--mint:#dff4eb;--bg:#f3f7f6;--ink:#173b59;--muted:#6d8580;--line:#e1eae7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 25px 25px}
+h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#c8dce2;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{background:var(--navy);color:white;border-radius:20px;padding:20px;margin-top:-3px}
+.eyebrow{font-size:11px;letter-spacing:1px;color:#c8dce2;font-weight:700}
+.big{font-size:36px;font-weight:800;margin:7px 0 12px;letter-spacing:-1px}
+.progress{height:10px;border-radius:20px;background:#496478;overflow:hidden}.progress span{display:block;height:100%;background:#55d6a9;border-radius:20px;width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.stat{background:#294b65;padding:12px;border-radius:13px}.stat small{display:block;color:#c8dce2;font-size:11px}.stat strong{font-size:19px;display:block;margin-top:4px}
+.tabs{display:flex;gap:7px;margin:17px 0 13px;overflow:auto}.tab{border:0;background:#e6eeeb;color:var(--ink);padding:11px 14px;border-radius:12px;font-weight:700;white-space:nowrap}.tab.active{background:var(--green);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.amount{border:1px solid var(--line);background:#f1f5f8;border-radius:10px;min-height:48px;color:var(--ink);font-weight:700;font-size:14px}
+.amount.done{background:var(--mint);border-color:#7bc9ad;color:#11765f}
+.amount:active{transform:scale(.97)}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+select,button{font:inherit}select{border:1px solid var(--line);background:white;padding:9px;border-radius:10px;color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.period{padding:13px 0;border-bottom:1px solid var(--line)}.period:last-child{border:0}
+.period strong{font-size:15px}.period .value{font-weight:800;color:var(--green)}
+.bar{height:7px;background:#edf2f0;border-radius:10px;margin:9px 0 5px;overflow:hidden}.bar span{height:100%;display:block;background:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:700}.btn.secondary{background:#e8efed;color:var(--ink)}.btn.danger{background:#fff0ed;color:#a33c2c}
+.entry{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.empty{text-align:center;padding:25px 8px;color:var(--muted);font-size:14px}
+.hidden{display:none!important}.foot{text-align:center;color:#8aa09a;font-size:11px;padding:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>Mi Reto de Ahorro</h1><p>Pequeños pasos, grandes objetivos.</p></header>
+<main>
+<section class="hero">
+<div class="eyebrow">AHORRO ACUMULADO</div><div class="big" id="total">0 €</div>
+<div class="row"><span class="sub" style="color:#d3e2e6">Objetivo: 20.100 €</span><strong id="percent">0,00 %</strong></div>
+<div class="progress"><span id="progress"></span></div>
+<div class="stats"><div class="stat"><small>CANTIDADES COMPLETADAS</small><strong id="count">0 / 200</strong></div><div class="stat"><small>TE FALTA</small><strong id="remaining">20.100 €</strong></div></div>
+</section>
+<nav class="tabs" aria-label="Secciones">
+<button class="tab active" data-tab="challenge">Reto 1–200</button><button class="tab" data-tab="stats">Seguimiento</button><button class="tab" data-tab="history">Historial</button>
+</nav>
+<section id="challenge" class="panel">
+<div class="toolbar"><div><h2 style="margin:0">Marca lo que has ahorrado</h2><div class="sub">Toca una cantidad para registrarla con la fecha de hoy.</div></div></div>
+<div class="toolbar"><span class="sub" id="range">1–50 de 200</span><select id="page"><option value="0">1–50</option><option value="1">51–100</option><option value="2">101–150</option><option value="3">151–200</option><option value="all">Ver todos</option></select></div>
+<div class="grid" id="amountGrid"></div>
+</section>
+<section id="stats" class="panel hidden">
+<h2>Desglose del ahorro</h2>
+<div class="toolbar"><span class="sub">Agrupar los registros por</span><select id="period"><option value="month">Meses</option><option value="week">Semanas</option></select></div>
+<div id="periodSummary"></div>
+</section>
+<section id="history" class="panel hidden">
+<div class="row"><h2>Historial de movimientos</h2><button class="btn secondary" id="export">Exportar CSV</button></div>
+<div class="sub">Cada cantidad se registra una sola vez. Puedes deshacer un movimiento.</div>
+<div id="historyList"></div>
+<div class="actions"><button class="btn danger" id="reset">Borrar todos los datos</button></div>
+</section>
+<div class="foot">Tus datos se guardan en este dispositivo. No se envían a ningún servidor.</div>
+</main>
+<script>
+const GOAL=20100, KEY='mi-reto-ahorro-v1';
+let records=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function euro(n){return n.toLocaleString('es-ES',{maximumFractionDigits:0})+' €'}
+function dateLabel(s){return new Date(s+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'})}
+function render(){
+ const total=records.reduce((s,r)=>s+r.amount,0), count=records.length, pct=total/GOAL*100;
+ document.getElementById('total').textContent=euro(total);
+ document.getElementById('percent').textContent=pct.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+ document.getElementById('progress').style.width=Math.min(100,pct)+'%';
+ document.getElementById('count').textContent=count+' / 200';
+ document.getElementById('remaining').textContent=euro(GOAL-total);
+ renderGrid();renderStats();renderHistory();
+}
+function renderGrid(){
+ const sel=document.getElementById('page').value, start=sel==='all'?1:Number(sel)*50+1,end=sel==='all'?200:start+49;
+ document.getElementById('range').textContent=start+'–'+end+' de 200';
+ const done=new Set(records.map(r=>r.amount));
+ document.getElementById('amountGrid').innerHTML=Array.from({length:end-start+1},(_,i)=>start+i).map(n=>`<button class="amount ${done.has(n)?'done':''}" data-amount="${n}" aria-pressed="${done.has(n)}">${done.has(n)?'✓ ':''}${n} €</button>`).join('');
+}
+function renderStats(){
+ const mode=document.getElementById('period').value, groups={};
+ records.forEach(r=>{
+  const d=new Date(r.date+'T12:00:00');let key,label;
+  if(mode==='month'){key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');label=d.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}
+  else {const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));const end=new Date(m);end.setDate(end.getDate()+6);key=m.toISOString().slice(0,10);label=m.toLocaleDateString('es-ES',{day:'2-digit',month:'short'})+' – '+end.toLocaleDateString('es-ES',{day:'2-digit',month:'short'})}
+  groups[key]??={label,total:0,count:0};groups[key].total+=r.amount;groups[key].count++;
+ });
+ const keys=Object.keys(groups).sort();let cumulative=0;
+ const el=document.getElementById('periodSummary');
+ if(!keys.length){el.innerHTML='<div class="empty">Todavía no hay movimientos.<br>Marca cantidades en la pestaña “Reto 1–200” para crear tu seguimiento.</div>';return}
+ el.innerHTML=keys.reverse().map(k=>{const g=groups[k];cumulative+=g.total;return { ...g,key:k}}).map(g=>{
+  const earlier=records.filter(r=>{const d=new Date(r.date+'T12:00:00');let k=mode==='month'?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'):(()=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return m.toISOString().slice(0,10)})();return k<=g.key}).reduce((s,r)=>s+r.amount,0);
+  return `<div class="period"><div class="row"><strong>${g.label}</strong><span class="value">+${euro(g.total)}</span></div><div class="sub">${g.count} movimiento(s) · ${(g.total/GOAL*100).toFixed(2).replace('.',',')} % del objetivo en este periodo</div><div class="bar"><span style="width:${Math.min(100,earlier/GOAL*100)}%"></span></div><div class="row sub"><span>Acumulado hasta el periodo</span><strong>${euro(earlier)} · ${(earlier/GOAL*100).toFixed(2).replace('.',',')} %</strong></div></div>`
+ }).join('');
+}
+function renderHistory(){
+ const el=document.getElementById('historyList');
+ const sorted=[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.amount-a.amount);
+ el.innerHTML=sorted.length?sorted.map(r=>`<div class="entry"><div><strong>${euro(r.amount)}</strong><div class="sub">${dateLabel(r.date)}</div></div><button class="btn secondary" data-undo="${r.amount}">Deshacer</button></div>`).join(''):'<div class="empty">Aún no tienes movimientos registrados.</div>';
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-amount]');if(a){const n=Number(a.dataset.amount),i=records.findIndex(r=>r.amount===n);if(i>=0)records.splice(i,1);else records.push({amount:n,date:new Date().toLocaleDateString('en-CA')});save()}
+ const u=e.target.closest('[data-undo]');if(u){records=records.filter(r=>r.amount!==Number(u.dataset.undo));save()}
+});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['challenge','stats','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='stats')renderStats()}));
+document.getElementById('page').addEventListener('change',renderGrid);
+document.getElementById('period').addEventListener('change',renderStats);
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('¿Seguro que quieres borrar todo el historial? Esta acción no se puede deshacer.')){records=[];save()}});
+document.getElementById('export').addEventListener('click',()=>{const rows=[['Cantidad (€)','Fecha'],...records.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.amount,r.date])];const csv=rows.map(r=>r.join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-reto-de-ahorro.csv';a.click();URL.revokeObjectURL(url)});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
